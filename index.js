@@ -70,6 +70,8 @@ async function sendTelegram(text) {
 }
 
 async function checkMarket() {
+    lastStatus = 'Sedang mengambil data dari Yahoo Finance...';
+    console.log(lastStatus);
     try {
         const [spxData, djiData, vixData] = await Promise.all([
             fetchYahoo5m('ES=F'),
@@ -77,7 +79,13 @@ async function checkMarket() {
             fetchYahoo5m('^VIX')
         ]);
 
-        if (spxData.length < Z_LEN + 2 || djiData.length < 10 || vixData.length < 10) return;
+        console.log(`Jumlah data -> ES=F: ${spxData.length}, YM=F: ${djiData.length}, ^VIX: ${vixData.length}`);
+
+        if (spxData.length < Z_LEN + 2 || djiData.length < 10 || vixData.length < 10) {
+            lastStatus = `Data kurang! ES=F: ${spxData.length}, YM=F: ${djiData.length}, ^VIX: ${vixData.length}`;
+            console.log(lastStatus);
+            return;
+        }
 
         // 1. Z-Score skala 50
         const spxCloses = spxData.map(d => d.close);
@@ -109,6 +117,8 @@ async function checkMarket() {
         const vdTurun = vixPrev >= djiPrev && vixCurr < djiCurr;
 
         lastStatus = `US500 (ES=F): ${currPrice.toFixed(2)} | Z50: ${zCurr.toFixed(2)} | DJI (YM=F): ${djiCurr.toFixed(1)} | VIX: ${vixCurr.toFixed(1)}`;
+        console.log(lastStatus);
+
         const waktu = new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' });
 
         if ((zNaik || zTurun) && lastAlertBarTime.z !== currBarTime) {
