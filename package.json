@@ -1,0 +1,13 @@
+{
+  "name": "z-score-alert-bot",
+  "version": "1.0.0",
+  "description": "24/7 Market Alert Bot for US500, DJI, VIX to Telegram",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "express": "^4.21.2"
+  }
+}
